@@ -4,7 +4,7 @@ build-backend = "scikit_build_core.build"
 
 [project]
 name = "cascadio"
-version = "0.2.0rc0"
+version = "0.2.0rc1"
 requires-python = ">=3.12"
 authors = [{name = "Michael Dawson-Haggerty", email = "mikedh@kerfed.com"}]
 # cascadio is MIT; wheels also contain OpenCASCADE (LGPL 2.1 with an
@@ -19,6 +19,7 @@ classifiers = [
     "Programming Language :: Python :: 3.12",
     "Programming Language :: Python :: 3.13",
     "Programming Language :: Python :: 3.14",
+    "Programming Language :: Python :: 3.15",
     "Natural Language :: English",
     "Topic :: Scientific/Engineering",
     "Topic :: Multimedia :: Graphics",
@@ -44,6 +45,9 @@ build = [
     "cmake>=3.29",
     "ninja",
     "abi3audit",
+    # `make audit` checks wheel metadata the way PyPI does on upload
+    "packaging",
+    "trove-classifiers",
     "delvewheel; sys_platform == 'win32'",
 ]
 
@@ -79,6 +83,10 @@ manylinux-aarch64-image = "manylinux_2_28"
 
 # Build static OpenCASCADE once per platform (skipped when cached)
 before-all = "make occt"
+
+# `make audit` already runs abi3audit, pinned in uv.lock, in the repair
+# step; turn off cibuildwheel's own unpinned copy
+audit-command = ""
 
 test-extras = "tests"
 test-command = "pytest --durations=10 {project}/tests"
